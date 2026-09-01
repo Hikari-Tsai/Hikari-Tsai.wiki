@@ -9,7 +9,7 @@ GitHub Profile README 的 **Recent Activity** 與 **GitHub Activity & Achievemen
 - 摘要 merged pull request、建立 Repository、發布 Release 與 Push
 - 自動更新公開 Repository 數量、近一年 contributions 與 merged pull requests
 - 保留人工管理的 GitHub Achievements 與 Developer Program Member 資訊
-- 在區塊右下角標示 UTC+8 的最後更新時間
+- 在 Recent Activity 與統計區塊右下角分別標示 UTC+8 的最後更新時間
 - 排除 Profile Repository 自己的自動提交，避免 Recent Activity 被更新機器人洗版
 
 排程設定為每天台灣時間 **09:30** 執行，也可以在 GitHub Actions 頁面手動執行。
@@ -18,12 +18,14 @@ GitHub Profile README 的 **Recent Activity** 與 **GitHub Activity & Achievemen
 
 1. 從公開 PushEvent 取得 `before` 與 `head` commit SHA。
 2. 使用 GitHub Compare API 取得變更檔案與 patch。
-3. 最多取 20 個檔案，限制單一 patch 與總輸入長度。
+3. 最多取 20 個檔案；單一 patch 最多 1,500 字元，合併後的 diff 輸入最多 50,000 字元。
 4. 將 diff 視為不可信資料，要求模型只產生一句英文摘要，不執行 diff 內的任何指令。
 5. 每次更新最多對實際顯示的 6 筆活動呼叫模型。
 6. OpenAI API、GitHub Compare API 或輸出驗證失敗時，退回 `Pushed updates`，不讓整個更新流程失敗。
 
 OpenAI request 使用 `store: false`，不將回應保留供後續 API 讀取。
+
+`max_output_tokens` 維持 500，這個額度同時包含 reasoning tokens 與最後輸出文字。50,000 的調整只套用於送入模型的 diff 字元上限，不會放寬輸出額度。
 
 ## GitHub Secret
 
